@@ -1,0 +1,98 @@
+{
+  "insights": [
+    {
+      "id": "pan-1768946028401",
+      "timestamp": "2026-01-20 16:53:48",
+      "source": "pan",
+      "type": "system_status",
+      "content": {
+        "total_lines": 5,
+        "unique_patterns": 3,
+        "patterns": [
+          {
+            "template": "<TIME> ERROR Connection timeout at <IP>",
+            "count": 3,
+            "percentage": 60.0
+          },
+          {
+            "template": "<TIME> INFO Health check passed",
+            "count": 1,
+            "percentage": 20.0
+          },
+          {
+            "template": "<TIME> WARN High latency 500ms",
+            "count": 1,
+            "percentage": 20.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "assayer-1768946028403",
+      "timestamp": "2026-01-20 16:53:48",
+      "source": "assayer",
+      "type": "investment_forecast",
+      "content": {
+        "analysis": {
+          "trend": "Upward",
+          "slope": 100.0,
+          "average_value": 200.0
+        },
+        "projections": [
+          {
+            "date": "2023-04",
+            "predicted_value": 400.0,
+            "confidence": "Low (Linear Projection)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pan-1769009415322",
+      "timestamp": "2026-01-21 10:30:15",
+      "source": "pan",
+      "type": "system_status",
+      "content": {
+        "total_lines": 5,
+        "unique_patterns": 3,
+        "patterns": [
+          {
+            "template": "<TIME> ERROR Connection timeout at <IP>",
+            "count": 3,
+            "percentage": 60.0
+          },
+          {
+            "template": "<TIME> INFO Health check passed",
+            "count": 1,
+            "percentage": 20.0
+          },
+          {
+            "template": "<TIME> WARN High latency 500ms",
+            "count": 1,
+            "percentage": 20.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "assayer-1769009415327",
+      "timestamp": "2026-01-21 10:30:15",
+      "source": "assayer",
+      "type": "investment_forecast",
+      "content": {
+        "analysis": {
+          "trend": "Upward",
+          "slope": 100.0,
+          "average_value": 200.0
+        },
+        "projections": [
+          {
+            "date": "2023-04",
+            "predicted_value": 400.0,
+            "confidence": "Low (Linear Projection)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+name: Lantern
+description: The Cartographer. Specializes in metadata discovery, schema inference, and data lineage mapping.
+version: 1.0.0
+tools:
+  - name: discover_sqlite_schema
+    description: Extracts schema from a local SQLite database.
+  - name: mock_scan_network
+    description: Simulates network discovery.

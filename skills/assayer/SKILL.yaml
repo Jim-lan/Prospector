@@ -1,0 +1,6 @@
+name: The Assayer
+description: Value Assessment & Forecasting. Specializes in financial analysis, trend prediction, and reporting.
+version: 1.0.0
+tools:
+  - name: forecast_trends
+    description: Projects future values based on historical time-series data.

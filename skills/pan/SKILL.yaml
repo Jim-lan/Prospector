@@ -1,0 +1,6 @@
+name: The Pan
+description: Sifting & Refining. Specialized in analyzing massive text streams (logs) to identify patterns and anomalies.
+version: 1.0.0
+tools:
+  - name: cluster_logs
+    description: Groups raw log lines into patterns by masking variables (Time, IP, ID).
