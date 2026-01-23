@@ -22,21 +22,43 @@ masker = PIIMasker()
 
 # --- MOCK DATABASE (The Mine) ---
 # Simulates a Real Enterprise DB
+# --- MOCK DATABASE & SCHEMA (The Mine) ---
 MOCK_DB = {
     "users": [
         {"id": 101, "name": "Bruce Wayne", "email": "bruce@wayne.com", "role": "admin"},
         {"id": 102, "name": "Clark Kent", "email": "clark@dailyplanet.com", "role": "editor"},
     ],
     "orders": [
-        {"id": 5001, "user_id": 101, "amount": 999.99, "status": "shipped"},
-        {"id": 5002, "user_id": 102, "amount": 10.50, "status": "pending"},
-        {"id": 5003, "user_id": 101, "amount": 5000.00, "status": "processing"},
+        # Explicitly uses 'buyer_id' instead of 'user_id' to prove we aren't name-guessing
+        {"id": 5001, "buyer_id": 101, "amount": 999.99, "status": "shipped"},
+        {"id": 5002, "buyer_id": 102, "amount": 10.50, "status": "pending"},
     ],
     "logs": [
-        {"timestamp": "2024-01-01", "user_id": 101, "event": "Login success"},
-        {"timestamp": "2024-01-02", "user_id": 101, "event": "Payment processing"},
-        {"timestamp": "2024-01-02", "user_id": 102, "event": "Article published"},
+        {"timestamp": "2024-01-01", "u_id": 101, "event": "Login success"},
     ]
+}
+
+# Explicit DDL / Constraints Definition
+# In a real scenario, this would be fetched via "information_schema" or parsing DDL.
+MOCK_SCHEMA = {
+    "users": {
+        "primary_key": "id",
+        "foreign_keys": []
+    },
+    "orders": {
+        "primary_key": "id",
+        "foreign_keys": [
+            # Defines: orders.buyer_id -> users.id
+            {"column": "buyer_id", "references_table": "users", "references_column": "id"}
+        ]
+    },
+    "logs": {
+        "primary_key": None,
+        "foreign_keys": [
+             # Defines: logs.u_id -> users.id
+            {"column": "u_id", "references_table": "users", "references_column": "id"}
+        ]
+    }
 }
 
 def execute_query(query: str) -> str:
@@ -89,39 +111,47 @@ def execute_query(query: str) -> str:
 
 def trace_vein(target_id: int, original_table: str) -> str:
     """
-    "Deep Mining": Finds all records across ALL tables related to this ID.
-    Used when a query returns an interesting ID (e.g. user_id=101).
+    "Explicit Vein Tracing": Finds records related to this ID using EXPLICIT SCHEMA definitions.
+    Does NOT guess column names.
     """
     vein_report = []
     
-    # Heuristic: Look for columns named '{original_table_singular}_id' or just 'user_id'
-    # For this mock, we assume 'user_id' is the golden key.
-    search_key = "user_id" 
-    if original_table == "users":
-        search_key = "user_id"
-    else:
-        # Generic fallback
-        search_key = "id" 
+    # Check if we know the schema for the starting table
+    if original_table not in MOCK_SCHEMA:
+        return f"No schema definition found for {original_table}. Cannot trace veins."
 
-    vein_report.append(f"--- Tracing Vein for {search_key}={target_id} ---")
+    source_pk = MOCK_SCHEMA[original_table].get("primary_key")
     
-    for table, rows in MOCK_DB.items():
-        if table == original_table: continue # Skip self
+    if not source_pk:
+        return f"Table {original_table} has no primary key defined. Cannot trace."
+
+    vein_report.append(f"--- Tracing Vein for {original_table}.{source_pk} = {target_id} ---")
+    
+    # Strategy: Find all tables that Reference US (Reverse Lookup)
+    # Because we are starting with a PK (e.g. user_id=101), we want to find who points to us.
+    
+    for table_name, schema in MOCK_SCHEMA.items():
+        if table_name == original_table: continue
         
-        # Check if table has the key
-        matches = [row for row in rows if row.get(search_key) == target_id]
-        
-        if matches:
-            # Mask the findings
-            count = len(matches)
-            # We don't return full data to avoid context overflow, just a sample
-            sample = matches[:1]
-            masked_sample_obj = masker.mask_document_data(sample)
-            masked_sample = json.dumps(masked_sample_obj)
-            
-            vein_report.append(f"Found {count} nuggets in '{table}': {masked_sample}")
+        # Check this table's foreign keys
+        for fk in schema.get("foreign_keys", []):
+            if fk["references_table"] == original_table and fk["references_column"] == source_pk:
+                # FOUND A LINK!
+                # This table points to us.
+                # e.g. orders.buyer_id -> users.id
+                local_col = fk["column"]
+                
+                rows = MOCK_DB.get(table_name, [])
+                matches = [row for row in rows if row.get(local_col) == target_id]
+                
+                if matches:
+                    count = len(matches)
+                    sample = matches[:1]
+                    masked_sample_obj = masker.mask_document_data(sample)
+                    masked_sample = json.dumps(masked_sample_obj)
+                    vein_report.append(f"Linked via FK ({table_name}.{local_col} -> {original_table}.{source_pk}): Found {count} records: {masked_sample}")
 
     if len(vein_report) == 1:
-        return "No further veins found."
+        return "No explicitly linked records found."
         
     return "\n".join(vein_report)
