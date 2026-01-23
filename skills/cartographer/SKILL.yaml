@@ -1,0 +1,23 @@
+name: cartographer
+description: |
+  The Cartographer is responsible for discovering Entity Relationships within a database.
+  It operates in two modes:
+  1. Ground Truth: Extracting explicit relationships defined by DDL (Foreign Keys).
+  2. Deep Think: Proposing candidate relationships for legacy/undefined schemas using semantic and data profiling.
+  
+tools:
+  map_explicit_relationships:
+    path: scripts/mapper.py
+    description: |
+      Scans the database schema for EXPLICIT Foreign Key constraints.
+      Returns a deterministic map of tables and their connections.
+      Arguments: 
+        - db_path: Path to the SQLite database file.
+
+  propose_implicit_relationships:
+    path: scripts/explorer.py
+    description: |
+      Analyzes tables to propose POTENTIAL relationships where no explicit FK exists.
+      Uses a multi-gate process: Type Check -> Semantic Analysis -> Cardinality Check.
+      Arguments:
+        - db_path: Path to the SQLite database file.

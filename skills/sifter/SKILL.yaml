@@ -1,0 +1,7 @@
+name: sifter
+description: A hybrid log analysis tool that uses local AI (Ollama) to sift noise and cloud AI (Gemini) to analyze root causes.
+version: 1.0.0
+tools:
+  - name: mine_data_hybrid
+    python_function: mine_data_hybrid
+    description: Analyzes a log chunk using the 'Funnel' filtering strategy (PII Masking -> Local Sift -> Cloud Analysis).

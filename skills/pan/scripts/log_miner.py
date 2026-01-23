@@ -6,7 +6,7 @@ from collections import Counter
 
 # Add project root to path to allow importing core
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
-from core.security.pii_masker import PIIMasker
+from skills.pii_masker.scripts.masker import PIIMasker
 
 def cluster_logs(log_content: str) -> Dict[str, Any]:
     """

@@ -5,7 +5,7 @@ import json
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from core.security.pii_masker import PIIMasker
+from skills.pii_masker.scripts.masker import PIIMasker
 
 def test_pii_harvest_scrub():
     print("--- Starting Test: Phase 5 (PII Masking) ---")

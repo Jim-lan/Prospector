@@ -26,7 +26,7 @@ import os
 
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
-from core.security.pii_masker import PIIMasker
+from skills.pii_masker.scripts.masker import PIIMasker
 
 def forecast_trends(history: List[Dict[str, Any]], months_to_project: int = 3) -> Dict[str, Any]:
     """

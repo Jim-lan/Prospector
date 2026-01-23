@@ -10,26 +10,55 @@ logger = logging.getLogger("ProspectorCore")
 
 class SkillLoader:
     def __init__(self, skills_dir: str = "skills"):
-        self.skills_dir = skills_dir
+        self.local_skills_dir = skills_dir
+        self.global_skills_dir = os.path.expanduser("~/.gemini/antigravity/skills")
+
+    def _resolve_skill_path(self, skill_name: str) -> str:
+        """Resolves the skill directory, prioritizing Local -> Global."""
+        # 1. Check Local
+        local_path = os.path.join(self.local_skills_dir, skill_name)
+        if os.path.isdir(local_path):
+            return local_path
+        
+        # 2. Check Global
+        global_path = os.path.join(self.global_skills_dir, skill_name)
+        if os.path.isdir(global_path):
+            logger.info(f"Skill '{skill_name}' not found locally. Loading from Global Registry: {global_path}")
+            return global_path
+
+        raise FileNotFoundError(f"Skill '{skill_name}' not found in Local ({local_path}) or Global ({global_path})")
 
     def load_skill_manifest(self, skill_name: str) -> Dict[str, Any]:
         """Loads the SKILL.md or SKILL.yaml manifest."""
-        # For simplicity in this phase, we look for SKILL.yaml as strictly structured metadata
-        # In a full version, this might parse the markdown frontmatter
-        manifest_path = os.path.join(self.skills_dir, skill_name, "SKILL.yaml")
-        if not os.path.exists(manifest_path):
-             # Fallback to checking if directory exists
-             if os.path.isdir(os.path.join(self.skills_dir, skill_name)):
-                 return {"name": skill_name, "description": "Loaded generic skill"}
-             raise FileNotFoundError(f"Skill {skill_name} not found at {manifest_path}")
+        skill_path = self._resolve_skill_path(skill_name)
         
-        with open(manifest_path, 'r') as f:
-            return yaml.safe_load(f)
+        # Check for YAML
+        yaml_path = os.path.join(skill_path, "SKILL.yaml")
+        if os.path.exists(yaml_path):
+            with open(yaml_path, 'r') as f:
+                data = yaml.safe_load(f)
+                data["_path"] = skill_path
+                return data
+
+        # Check for Markdown (SKILL.md)
+        md_path = os.path.join(skill_path, "SKILL.md")
+        if os.path.exists(md_path):
+             # For now, just return basic metadata if SKILL.md exists
+             # Future: Parse frontmatter if needed
+             return {"name": skill_name, "description": "Loaded from SKILL.md", "_path": skill_path}
+
+        # Fallback (Directory exists but no manifest)
+        return {"name": skill_name, "description": "Loaded generic skill", "_path": skill_path}
 
     def load_skill_tools(self, skill_name: str) -> Dict[str, Callable]:
-        """Dynamically loads python scripts from the skills scripts directory."""
+        """Dynamically loads python scripts from the resolved skills scripts directory."""
         tools = {}
-        scripts_dir = os.path.join(self.skills_dir, skill_name, "scripts")
+        try:
+            skill_path = self._resolve_skill_path(skill_name)
+            scripts_dir = os.path.join(skill_path, "scripts")
+        except FileNotFoundError:
+            return tools
+
         if not os.path.exists(scripts_dir):
             return tools
 

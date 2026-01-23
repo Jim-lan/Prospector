@@ -1,0 +1,5 @@
+langchain-community
+ollama
+google-generativeai
+pyyaml
+pytest

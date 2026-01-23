@@ -5,7 +5,7 @@ import shutil
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from core.security.pii_masker import PIIMasker
+from skills.pii_masker.scripts.masker import PIIMasker
 
 def test_yaml_config_loading():
     print("--- Starting Test: YAML Config Loading ---")

@@ -1,0 +1,10 @@
+name: pickaxe
+description: Precision extraction tool for executing safe, read-only SQL queries and tracing relationships across tables.
+version: 1.0.0
+tools:
+  - name: execute_query
+    python_function: execute_query
+    description: Executes a SAFE (Read-Only) SQL query and returns masked results.
+  - name: trace_vein
+    python_function: trace_vein
+    description: Explores related records (Foreign Keys) for a given specific ID and Column.

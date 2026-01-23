@@ -20,6 +20,35 @@ Prospector differentiates itself from traditional ETL/Data Warehouse solutions v
     -   *Knowledge*: "System latency spikes every Tuesday at 2 AM" (We store this).
 4.  **Vector Strategy**: We build vector indices on *insights* and *summaries*, not raw rows. This allows semantic search ("Show me financial risks") to link back to precise SQL queries ("SELECT * FROM investments WHERE trend='down'").
 
+### 2. Core Skill Implementations
+
+#### A. Data Ingestion & Safety
+*   **Safety First (PII Masking)**:
+    *   **Architecture**: Decoupled Shared Submodule (`shared_skills/pii_masker`).
+    *   **Logic**: "Zero-Copy" PII Masking using deterministic hash tokens (`[NAME_A1B2]`).
+    *   **Capabilities**: Recursive masking of JSON/Structured data, handling business logic exceptions (e.g. `stock_name` is safe, `client_name` is masked).
+*   **The Sifter (Hybrid Log Analysis)**:
+    *   **Goal**: Cost-effective log mining.
+    *   **Design**: "The Funnel".
+        1.  **Tier 1 (Edge)**: Local LLMs (Ollama/Gemma 2) filter 90% of noise.
+        2.  **Tier 2 (Speed)**: **Gemini 2.0 Flash** summarises chunks.
+        3.  **Tier 3 (Brain)**: **Gemini 2.0 Pro** performs root cause analysis on high-signal data.
+
+#### B. Knowledge Extraction
+*   **The Lantern**:
+    *   **Goal**: Metadata discovery and file system scanning.
+*   **The Pickaxe (Precision Extraction)**:
+    *   **Goal**: Safe SQL/LogQL execution.
+    *   **Design**: **Explicit Schema Only**. Uses DDL/Foreign Keys to trace "Veins" (related records). No guessing.
+*   **The Cartographer (Relationship Discovery)**:
+    *   **Goal**: Inferring hidden relationships in legacy/messy schemas.
+    *   **Design**: **"Trust, But Verify"**.
+        1.  **Scout (AI)**: Suggests candidates (e.g. `ShipVia` -> `ShipperID`) via semantic analysis.
+        2.  **Guardrail (Python)**: Verifies using **Data Inclusion Ratio** (>95% overlap).
+
+#### C. The Pan (Bulk Processing)
+*   **Goal**: Map/Reduce operations on large datasets.
+
 ## 3. Core Architecture: The "Skills Box" Engine
 The system follows a **Dynamic Agentic Architecture**, decoupling the core reasoning engine from specific capabilities.
 
@@ -29,16 +58,21 @@ The system follows a **Dynamic Agentic Architecture**, decoupling the core reaso
 - **Tech**: Python based Agent loop (using LangGraph or a custom state machine).
 - **LLM Strategy**: Hybrid. High-intelligence model (e.g., Gemini 1.5 Pro) for planning/reasoning, and lower-cost/faster models (e.g., Gemini 1.5 Flash) for bulk processing (The "Pan").
 
-### 2.2 The Skills Box (Capability Registry)
-A modular system where skills are defined as **Antigravity Skills** (directories with `SKILL.md` + Scripts).
-- **Dynamic Loading**: Skills are not hardcoded tools but loaded contextually. The Agent reads a manifest and "equips" a skill, injecting its tools and prompts into the current context.
-- **Skill Interface**: Standardization of Input (Context, Goal) and Output (Artifacts, structured data).
+61: ### 2.2 The Skills Box (Capability Registry)
+62: A modular system where skills are defined as **Antigravity Skills** (directories with `SKILL.md` + Scripts).
+63: - **Dynamic Runtime Loading**: Skills are resolved and loaded **at runtime** (when the agent needs them).
+    -   **Resolution Strategy**:
+        1.  **Local**: `prospector/skills/` (Custom logic).
+        2.  **Global**: `~/.gemini/antigravity/skills/` (Standard capabilities).
+64: - **Skill Interface**: Standardization of Input (Context, Goal) and Output (Artifacts, structured data).
 
 ### 2.3 The Mine (Data Layer)
 - **Connectors**: Read-only adapters for:
     -   **Unstructured**: System Logs (Splunk, ELK), Raw Text Files.
     -   **Structured**: SQL Databases, Investment CSVs/Excel.
--   **Knowledge Base**: A persistent store (Vector DB + Structured SQL) where extracted insights (e.g., "Log Pattern #123 indicates Memory Leak") are stored for future reference.
+-   **Knowledge Base**: A persistent local store (`knowledge.db` + ChromaDB) for **Metadata & Insights Only**.
+    -   *Stored*: Relationship graphs, Log Regex patterns, Forecast models.
+    -   *Not Stored*: Raw log lines, Customer PII, Transaction rows.
 
 ## 3. Enhanced Skills Catalog
 Building on the initial concept, we define the following formal Skills to address specific user needs:

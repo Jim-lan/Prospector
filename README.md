@@ -40,5 +40,13 @@ Prospector uses a **Dynamic Agentic Architecture** consisting of:
     ```
 
 ## Documentation
-
 -   [Design Blueprint](docs/design/001_initial_blueprint.md)
+-   [Architecture Decisions (ADR Link)](docs/architecture_decisions/)
+
+## Governance & Contributing
+> **CRITICAL**: Before writing any code, you MUST read the [Development Manifesto & SOP](docs/CONTRIBUTING.md).
+
+Prospector follows a strict "Design-First, Trust-But-Verify" development lifecycle. All changes must include:
+1.  Updated ADR/Design Docs.
+2.  Verified Unit & Feature Tests.
+3.  Design Alignment Check.
