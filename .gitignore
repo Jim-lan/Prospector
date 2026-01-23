@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# Database
+knowledge.db
+knowledge.db.wal
+knowledge.db.shm
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node (Web)
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+web/.docusaurus/
+web/.cache/
+
+# Artifacts
+skills/**/__pycache__
+core/__pycache__
+server/__pycache__
+tests/__pycache__

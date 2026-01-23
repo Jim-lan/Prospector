@@ -4,26 +4,35 @@
 
 :root {
   --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 10, 10, 10;
-  --background-end-rgb: 30, 30, 30;
+  --background-start-rgb: 15, 23, 42;
+  /* Deep Ocean Blue */
+  --background-end-rgb: 0, 0, 0;
+
+  --gemlan-gold: #FFD700;
+  --gemlan-steel: #64748B;
+  --gemlan-blue: #00F0FF;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      rgb(var(--background-start-rgb)),
-      rgb(var(--background-end-rgb))
-    )
-    fixed;
-  font-family: 'Inter', sans-serif;
+  background: linear-gradient(to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
 }
 
-.glass-panel {
+.text-gold {
+  color: var(--gemlan-gold);
+}
+
+.border-gold {
+  border-color: var(--gemlan-gold);
+}
+
+.bg-glass {
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 215, 0, 0.1);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .text-glow {
