@@ -15,17 +15,11 @@
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
+  background: black;
 }
 
 .text-gold {
   color: var(--gemlan-gold);
-}
-
-.border-gold {
-  border-color: var(--gemlan-gold);
 }
 
 .bg-glass {
@@ -35,6 +29,16 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.text-glow {
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+@keyframes text-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-text-shimmer {
+  animation: text-shimmer 3s linear infinite;
 }

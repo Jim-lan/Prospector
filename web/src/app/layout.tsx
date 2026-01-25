@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+// import { Rajdhani, Sora } from "next/font/google"; // Disabled due to network error
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// const rajdhani = Rajdhani({
+//     subsets: ["latin"],
+//     weight: ["300", "400", "500", "600", "700"],
+//     variable: "--font-rajdhani"
+// });
+
+// const sora = Sora({
+//     subsets: ["latin"],
+//     weight: ["300", "400", "500", "600"],
+//     variable: "--font-sora"
+// });
 
 export const metadata: Metadata = {
-    title: "Prospector | Enterprise Data Miner",
-    description: "Stop Digging. Start Mining.",
+    title: "GEMLAN TECH | Enterprise Intelligence",
+    description: "Illuminate Dark Data. Autonomous Mining Agent.",
 };
 
 export default function RootLayout({
@@ -16,7 +26,8 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body className={inter.className}>{children}</body>
+            {/* Removed font variables temporarily */}
+            <body className={`font-body bg-black text-white`}>{children}</body>
         </html>
     );
 }

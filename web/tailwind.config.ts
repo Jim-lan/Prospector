@@ -8,16 +8,19 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ["var(--font-rajdhani)", "sans-serif"],
+        body: ["var(--font-sora)", "sans-serif"],
+      },
       colors: {
-        mining: {
-          dark: "#1a1a1a",
-          charcoal: "#2d2d2d",
-          gold: "#FFD700",
-          blue: "#00BFFF",
-        },
+        gold: "#FFD700",
+        void: "#050505",
+        signal: "#00F0FF",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+        "gradient-conic":
+          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
     },
   },
