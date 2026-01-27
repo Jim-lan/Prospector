@@ -9,7 +9,7 @@ Prospector sits atop the existing corporate ecosystem, treating every artifactâ€
 ```mermaid
 graph TD
     %% The Sentient Layer
-    subgraph Prospector_Layer [PROSPECTOR: THE SENTIENT LAYER]
+    subgraph Prospector_Layer ["PROSPECTOR: THE SENTIENT LAYER"]
         direction TB
         Agent[Autonomous Agent]
         Graph[Knowledge Graph]
@@ -22,7 +22,7 @@ graph TD
     end
 
     %% The Connection Layer
-    subgraph Connectors [Ingestion & Normalization]
+    subgraph Connectors ["Ingestion & Normalization"]
         SQL_Conn[SQL Connectors]
         Doc_Conn[Document Parsers]
         Log_Conn[Log Streamers]
@@ -30,29 +30,29 @@ graph TD
     end
 
     %% The Data Mine
-    subgraph Data_Mine [THE CORPORATE DATA MINE]
+    subgraph Data_Mine ["THE CORPORATE DATA MINE"]
         direction TB
         
-        subgraph Structured [Structured Bedrock (Systems of Record)]
+        subgraph Structured ["Structured Bedrock (Systems of Record)"]
             direction TB
-            subgraph LOB_Retail [LOB: Retail Banking]
-                Domain_Acc[Domain: Accounts]
-                System_Core[System: Core Banking DB]
-                System_Ledger[System: General Ledger]
+            subgraph LOB_Retail ["LOB: Retail Banking"]
+                Domain_Acc["Domain: Accounts"]
+                System_Core["System: Core Banking DB"]
+                System_Ledger["System: General Ledger"]
                 
                 Domain_Acc --> System_Core
                 Domain_Acc --> System_Ledger
             end
             
-            subgraph LOB_Invest [LOB: Investment]
-                Domain_Trade[Domain: Trading]
-                System_Order[System: Order Management DB]
+            subgraph LOB_Invest ["LOB: Investment"]
+                Domain_Trade["Domain: Trading"]
+                System_Order["System: Order Management DB"]
                 
                 Domain_Trade --> System_Order
             end
         end
 
-        subgraph Unstructured [Unstructured Veins (Knowledge)]
+        subgraph Unstructured ["Unstructured Veins (Knowledge)"]
             direction TB
             subgraph Documents
                 Design[Design Docs]
