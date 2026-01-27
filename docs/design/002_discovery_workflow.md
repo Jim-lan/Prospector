@@ -53,14 +53,19 @@ graph TD
     PII -.->|Sensitive Tag| KG_N
     
     %% Styling
-    linkStyle 0,1,2,3,4 stroke:#00F0FF,stroke-width:2px;
-    linkStyle 5,6,7 stroke:#FFD700,stroke-width:2px,stroke-dasharray: 5 5;
+    linkStyle 0,1,2,3,4 stroke:#2563EB,stroke-width:2px; 
+    linkStyle 5,6,7 stroke:#D97706,stroke-width:2px,stroke-dasharray: 5 5;
     
-    style DB fill:#1e293b,stroke:#fff,stroke-width:2px
-    style S fill:#0f172a,stroke:#00F0FF,stroke-width:2px
-    style J fill:#0f172a,stroke:#FFD700,stroke-width:2px,stroke-dasharray: 5 5
+    classDef default fill:#F8FAFC,stroke:#64748B,stroke-width:1px,color:#0F172A;
+    classDef db fill:#E2E8F0,stroke:#334155,stroke-width:2px,color:#0F172A;
+    classDef schema fill:#EFF6FF,stroke:#2563EB,stroke-width:2px,color:#1E3A8A;
+    classDef logic fill:#FFFBEB,stroke:#D97706,stroke-width:2px,stroke-dasharray: 5 5,color:#78350F;
+    
+    class DB db;
+    class S,T,FK schema;
+    class J,V,PII logic;
 ```
 
 ### Legend
-- **<span style="color:#00F0FF">Blue Solid Lines</span>**: Represents **Explicit Structure**. This is truth defined by the database schema (DDL). It is deterministic and 100% accurate to the definition.
-- **<span style="color:#FFD700">Gold Dashed Lines</span>**: Represents **Discovered Logic**. This is insight derived from analyzing the actual data content. It reveals how the data is *actually* used, which may differ from or extend the strict schema definition (e.g., a shared 'user_id' string column between two tables that have no formal foreign key constraint).
+- **<span style="color:#2563EB">Blue Solid Lines</span>**: Represents **Explicit Structure**. This is truth defined by the database schema (DDL). It is deterministic and 100% accurate to the definition.
+- **<span style="color:#D97706">Amber Dashed Lines</span>**: Represents **Discovered Logic**. This is insight derived from analyzing the actual data content. It reveals how the data is *actually* used, which may differ from or extend the strict schema definition.
