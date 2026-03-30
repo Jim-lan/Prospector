@@ -73,10 +73,12 @@ graph LR
         direction TB
         Agent[Autonomous Agent]
         Graph[Knowledge Graph]
+        Memory[Vector Memory]
         Search[Semantic Search]
         Alerts[Governance Alerts]
         
         Agent <--> Graph
+        Agent <--> Memory
         Graph <--> Search
         Agent --> Alerts
     end
@@ -107,7 +109,7 @@ graph LR
     
     class Prospector_Layer,Data_Mine,Connectors layer;
     class Structured,Unstructured,LOB_Retail,LOB_Invest,Docs_Group,Tech_Group miner;
-    class Design,Maint,Biz,PDFs,SysLogs,Trace,Code,Config,Agent,Graph,Search,Alerts,Domain_Acc,Domain_Trade,Doc_Conn,Log_Conn,Code_Conn,SQL_Conn resource;
+    class Design,Maint,Biz,PDFs,SysLogs,Trace,Code,Config,Agent,Graph,Memory,Search,Alerts,Domain_Acc,Domain_Trade,Doc_Conn,Log_Conn,Code_Conn,SQL_Conn resource;
     class System_Core,System_Ledger,System_Order db;
     
     style Prospector_Layer fill:#FFFBEB,stroke:#B45309,stroke-width:4px,color:#78350F

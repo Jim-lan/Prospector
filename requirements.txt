@@ -3,3 +3,5 @@ ollama
 google-generativeai
 pyyaml
 pytest
+fastapi
+uvicorn

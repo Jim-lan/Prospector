@@ -4,7 +4,7 @@ import uvicorn
 import logging
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from pydantic import BaseModel
 
 # Add project root to path
@@ -31,13 +31,19 @@ app.add_middleware(
 
 # Initialize Core Components
 knowledge_engine = KnowledgeEngine()
-# We initialize Agent on demand or globally? Globally is better for state, 
-# but for now skills are mostly stateless or handle their own persistence via KnowledgeEngine.
-agent = ProspectorAgent()
+# Initialize the agent with the repository root so skills load from the project tree.
+agent = ProspectorAgent(base_path=os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 class ScanRequest(BaseModel):
     skill_name: str
     target: str
+
+class ExecuteRequest(BaseModel):
+    user_text: str
+    policy_id: Optional[str] = None
+
+class LegacyPolicyRequest(BaseModel):
+    policy_id: str
 
 @app.get("/health")
 def health_check():
@@ -53,7 +59,8 @@ def list_skills():
             {"id": "pickaxe", "name": "The Pickaxe", "desc": "Precision Extraction"},
             {"id": "sifter", "name": "The Sifter", "desc": "Log Analysis"},
             {"id": "cartographer", "name": "The Cartographer", "desc": "Relationship Discovery"},
-            {"id": "assayer", "name": "The Assayer", "desc": "Forecasting"}
+            {"id": "assayer", "name": "The Assayer", "desc": "Forecasting"},
+            {"id": "policy_fetcher", "name": "Policy Fetcher", "desc": "Legacy Policy Lookup"}
         ]
     }
 
@@ -150,6 +157,47 @@ async def trigger_scan(request: ScanRequest, background_tasks: BackgroundTasks):
     background_tasks.add_task(run_background_scan, request.skill_name, request.target)
     
     return {"status": "started", "message": f"Prospector started mining {request.target} with {request.skill_name}"}
+
+@app.post("/api/agent/execute")
+def execute_user_request(request: ExecuteRequest):
+    """Parses a user request, selects the correct skill, and returns the final response."""
+    try:
+        response = agent.execute_request(request.user_text, policy_id=request.policy_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        logger.error(f"Agent execution failed: {exc}")
+        raise HTTPException(status_code=500, detail="Agent execution failed.")
+
+    if response.get("policy_id"):
+        knowledge_engine.add_finding(
+            resource_id=f"policy:{response['policy_id']}",
+            finding_type="POLICY_DETAIL",
+            content=response["result"],
+            confidence=1.0,
+        )
+
+    return {"status": "ok", "data": response}
+
+@app.post("/api/legacy/policy")
+def get_policy_details(request: LegacyPolicyRequest):
+    """Direct legacy policy lookup, bypassing natural-language routing."""
+    try:
+        response = agent.execute_request("policy lookup", policy_id=request.policy_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        logger.error(f"Policy lookup failed: {exc}")
+        raise HTTPException(status_code=500, detail="Legacy policy lookup failed.")
+
+    knowledge_engine.add_finding(
+        resource_id=f"policy:{request.policy_id}",
+        finding_type="POLICY_DETAIL",
+        content=response["result"],
+        confidence=1.0,
+    )
+
+    return {"status": "ok", "data": response}
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

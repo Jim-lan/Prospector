@@ -1,0 +1,7 @@
+name: policy_fetcher
+description: Fetches policy information from legacy policy systems and normalizes it for the Prospector workflow.
+version: 1.0.0
+tools:
+  - name: fetch_policy_details
+    python_function: fetch_policy_details
+    description: Retrieves detailed policy data from a legacy policy backend using a policy id.

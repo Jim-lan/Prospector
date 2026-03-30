@@ -1,8 +1,9 @@
 import os
+import re
 import yaml
 import importlib.util
 import logging
-from typing import Dict, Any, Callable
+from typing import Dict, Any, Callable, Optional
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(name)s - %(levelname)s - %(message)s')
@@ -99,3 +100,39 @@ class ProspectorAgent:
             raise ValueError(f"Tool {tool_name} is not available in the current skill.")
         logger.info(f"Using tool: {tool_name} with args: {kwargs}")
         return self.tools[tool_name](**kwargs)
+
+    def select_skill_for_request(self, user_text: str) -> Optional[str]:
+        normalized = user_text.lower().strip()
+        if "policy" in normalized:
+            return "policy_fetcher"
+        return None
+
+    def extract_policy_id(self, user_text: str) -> str:
+        normalized = user_text.lower()
+        patterns = [
+            r"\bpolicy[-\s]*id[:\s]*(\w+)\b",
+            r"\bpol(?:icy)?[-\s]*(\w+)\b",
+            r"\b(\d{4,})\b",
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, normalized)
+            if match:
+                return match.group(1).upper()
+
+        raise ValueError("Could not parse a policy ID from the request. Provide a policy ID or use text like 'policy id 123456'.")
+
+    def execute_request(self, user_text: str, policy_id: Optional[str] = None) -> Dict[str, Any]:
+        skill_name = self.select_skill_for_request(user_text)
+        if not skill_name:
+            raise ValueError("Unable to infer the right skill from the request. Try mentioning a legacy policy or policy id.")
+
+        self.equip_skill(skill_name)
+        resolved_policy_id = policy_id or self.extract_policy_id(user_text)
+
+        result = self.use_tool("fetch_policy_details", policy_id=resolved_policy_id)
+        return {
+            "skill": skill_name,
+            "policy_id": resolved_policy_id,
+            "result": result,
+        }
